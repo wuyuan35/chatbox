@@ -5,6 +5,7 @@ import platform from '@/platform'
 import storage from '@/storage'
 import { StorageKeyGenerator } from '@/storage/StoreStorage'
 import * as settingActions from '@/stores/settingActions'
+import { handleMobileRequest } from '@/utils/mobile-request'
 import { apiRequest } from '@/utils/request'
 import { RendererSentryAdapter } from './sentry'
 
@@ -41,6 +42,10 @@ export async function createModelDependencies(): Promise<ModelDependencies> {
         return afetch(url, init, options || {})
       },
       async apiRequest(options: ApiRequestOptions): Promise<Response> {
+        if (platform.type === 'mobile') {
+          const headers = new Headers(options.headers || {})
+          return handleMobileRequest(options.url, options.method || 'GET', headers, options.body, options.signal)
+        }
         if (options.method === 'POST') {
           return apiRequest.post(options.url, options.headers || {}, options.body, {
             signal: options.signal,
@@ -54,6 +59,15 @@ export async function createModelDependencies(): Promise<ModelDependencies> {
             useProxy: options.useProxy,
           })
         }
+      },
+      async platformFetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+        if (platform.type === 'mobile') {
+          const urlStr = url instanceof Request ? url.url : url.toString()
+          const method = init?.method || 'GET'
+          const headers = new Headers(init?.headers)
+          return handleMobileRequest(urlStr, method, headers, init?.body, init?.signal ?? undefined)
+        }
+        return fetch(url, init)
       },
     },
     sentry: new RendererSentryAdapter(),

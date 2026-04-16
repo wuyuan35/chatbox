@@ -30,6 +30,7 @@ export default class Claude extends AbstractAISDKModel {
       headers: {
         'anthropic-dangerous-direct-browser-access': 'true',
       },
+      fetch: (url, init) => this.dependencies.request.platformFetch(url, init),
     })
   }
 

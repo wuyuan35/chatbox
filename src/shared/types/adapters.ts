@@ -22,6 +22,7 @@ export interface RequestAdapter {
     options?: { retry?: number; parseChatboxRemoteError?: boolean }
   ): Promise<Response>
   apiRequest(options: ApiRequestOptions): Promise<Response>
+  platformFetch(url: RequestInfo | URL, init?: RequestInit): Promise<Response>
 }
 
 export interface ModelDependencies {
